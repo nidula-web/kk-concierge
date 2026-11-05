@@ -16,7 +16,7 @@ import {
   Car,
   ShieldCheck,
 } from 'lucide-react';
-import { KKPin, KK_DEFAULT_PINS } from './KKMapViewer';
+import { KKPin } from '../data/kkPins';
 
 interface KKAdminModalProps {
   isOpen: boolean;
@@ -446,9 +446,9 @@ export default function KKAdminModal({
                   <div key={pin.id} className="p-2.5 flex items-center justify-between text-xs hover:bg-white/5">
                     <div className="flex items-center gap-2">
                       <span className="w-5 h-5 rounded-full bg-white/10 text-white/80 flex items-center justify-center font-mono text-[10px]">
-                        {pin.number || '•'}
+                        {pin.num || pin.number || '•'}
                       </span>
-                      <span className="font-serif font-medium text-white">{pin.name}</span>
+                      <span className="font-serif font-medium text-white">{pin.title || pin.name}</span>
                       <span className="text-[10px] text-[#A6C498] bg-[#88A878]/20 px-1.5 py-0.5 rounded">
                         {pin.tag}
                       </span>

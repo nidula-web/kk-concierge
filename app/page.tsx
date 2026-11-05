@@ -19,7 +19,8 @@ import {
   Coffee,
   CheckCircle,
 } from 'lucide-react';
-import type { KKPin } from './components/KKMapViewer';
+import type { KKPin } from './data/kkPins';
+import { KK_DEFAULT_PINS } from './data/kkPins';
 import type { KKExcursion } from './components/KKCoastMap';
 import KKAdminModal from './components/KKAdminModal';
 
@@ -44,91 +45,7 @@ const KKCoastMap = dynamic(() => import('./components/KKCoastMap'), {
   loading: () => <MapLoader text="Loading South Coast Regional Map..." />,
 });
 
-// Default Estate Pins
-const INITIAL_PINS: KKPin[] = [
-  {
-    id: 'dubu-suite',
-    number: 1,
-    name: 'Dubu Suite',
-    tag: 'Master Suite',
-    coords: [3500, 4800],
-    desc: '100-year-old antique Javanese Joglo house nestled in lush tea fields with private garden.',
-    specs: 'Joglo Architecture • Private Garden • Antique Teak Verandah',
-    highlights: ['Outdoor stone bathtub', 'Hand-carved Javanese timber', 'Valley tea view'],
-  },
-  {
-    id: 'kadju-suite',
-    number: 2,
-    name: 'Kadju Suite',
-    tag: 'Pool Suite',
-    coords: [3800, 4200],
-    desc: 'Cashew suite surrounded by tropical vegetation with private outdoor bathroom.',
-    specs: 'Tropical Cashew Grove • Open-sky Garden Bath • Private Terrace',
-    highlights: ['Outdoor rainforest shower', 'Private sun loungers', 'Lush botanical garden'],
-  },
-  {
-    id: 'nelum-suite',
-    number: 3,
-    name: 'Nelum Suite',
-    tag: 'Private Pool',
-    coords: [4200, 5200],
-    desc: 'Lotus suite featuring a private 30ft plunge pool overlooking the jungle canopy.',
-    specs: '30ft Private Pool • Jungle Canopy Vistas • King Pavilion Bed',
-    highlights: ['Infinity plunge pool', 'Panoramic forest outlook', 'Dedicated butler bell'],
-  },
-  {
-    id: 'tamarind-suite',
-    number: 4,
-    name: 'Tamarind Suite',
-    tag: 'Tea Suite',
-    coords: [3100, 3600],
-    desc: 'Spacious colonial-inspired suite secluded inside lush tea bushes.',
-    specs: 'Colonial Plantation Vibe • Wraparound Verandah • Tea Bush Border',
-    highlights: ['British colonial arches', 'Four-poster king bed', 'Direct tea trail access'],
-  },
-  {
-    id: 'living-pavilion',
-    number: 5,
-    name: 'The Living Pavilion & Dining',
-    tag: 'Dining',
-    coords: [3000, 4500],
-    desc: 'Central open-air pavilion for farm-to-table breakfast, dining, and afternoon tea.',
-    specs: 'Open-Air Heritage Dining • Ceylon High Tea • Executive Chef',
-    highlights: ['Organic tea estate vegetables', 'Fresh Koggala seafood', 'Cinnamon-infused cocktails'],
-  },
-  {
-    id: 'lap-pool',
-    number: 6,
-    name: '20m Lap Pool',
-    tag: 'Relax',
-    coords: [2600, 4900],
-    desc: 'Iconic 20-metre freshwater infinity lap pool hanging over the tea valley.',
-    specs: '20m Infinity Length • Sun Loungers • Poolside Service',
-    highlights: ['Hanging valley edge', 'Complimentary afternoon popsicles', 'Fresh coconut service'],
-  },
-  {
-    id: 'kk-spa',
-    number: 7,
-    name: 'The KK Spa Sanctuary',
-    tag: 'Wellness',
-    coords: [2200, 3900],
-    desc: 'Secluded wellness sanctuary offering signature Ayurvedic and herbal tea treatments.',
-    specs: 'Ayurvedic Physicians • Herbal Steam Room • Tea Leaf Scrubs',
-    highlights: ['Garden oil therapy', 'Organic Ceylon green tea wraps', 'Yoga pavilion'],
-  },
-  {
-    id: 'sunset-pavilion',
-    number: 8,
-    name: 'Sunset Pavilion',
-    tag: 'Cocktails',
-    coords: [4600, 5800],
-    desc: 'Elevated viewpoint for evening sundowners overlooking Koggala Lake and tea valley.',
-    specs: 'High Elevation Terrace • Sundowner Bar • 360° Lake & Jungle',
-    highlights: ['Golden hour cocktails', 'Birdwatching perch', 'Artisanal arrack tastings'],
-  },
-];
-
-// Default Excursions
+// Curated Regional Excursions
 const EXCURSIONS_LIST: KKExcursion[] = [
   {
     id: 'kk-beach',
@@ -195,10 +112,10 @@ const EXCURSIONS_LIST: KKExcursion[] = [
 function HomeContent() {
   const searchParams = useSearchParams();
 
-  // Navigation State
+  // Navigation State — All 20 pins loaded from KK_DEFAULT_PINS
   const [activeTab, setActiveTab] = useState<'estate' | 'excursions'>('estate');
-  const [estatePins, setEstatePins] = useState<KKPin[]>(INITIAL_PINS);
-  const [selectedEstatePin, setSelectedEstatePin] = useState<KKPin | null>(INITIAL_PINS[0]);
+  const [estatePins, setEstatePins] = useState<KKPin[]>(KK_DEFAULT_PINS);
+  const [selectedEstatePin, setSelectedEstatePin] = useState<KKPin | null>(KK_DEFAULT_PINS[18] || KK_DEFAULT_PINS[0]); // Dubu Suite by default
   const [selectedExcursion, setSelectedExcursion] = useState<KKExcursion | null>(EXCURSIONS_LIST[0]);
   const [isDrawerOpen, setIsDrawerOpen] = useState(true);
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<string>('All');
@@ -239,7 +156,7 @@ function HomeContent() {
 
   // WhatsApp concierge links
   const whatsappBuggyUrl = useMemo(() => {
-    const loc = selectedEstatePin ? selectedEstatePin.name : 'Estate';
+    const loc = selectedEstatePin ? (selectedEstatePin.title || selectedEstatePin.name) : 'Estate';
     const text = encodeURIComponent(
       `Hello Kahanda Kanda Concierge, I am at ${loc} and would like to request assistance / service.`
     );
@@ -294,7 +211,7 @@ function HomeContent() {
             }`}
           >
             <Compass className="w-3.5 h-3.5" />
-            Estate Map
+            Estate Map ({estatePins.length})
           </button>
           <button
             onClick={() => {
@@ -341,18 +258,24 @@ function HomeContent() {
       {/* ================= QUICK SELECTION TRAY (TOP-RIGHT / PILL CAROUSEL) ================= */}
       <div className="absolute top-24 left-4 right-4 z-[900] pointer-events-none flex justify-center">
         {activeTab === 'estate' ? (
-          <div className="pointer-events-auto flex items-center gap-1.5 overflow-x-auto py-1 px-2 rounded-full bg-[#1A231C]/80 backdrop-blur-md border border-white/10 max-w-full">
-            {['All', 'Master Suite', 'Pool Suite', 'Private Pool', 'Dining', 'Wellness', 'Relax'].map((cat) => (
+          <div className="pointer-events-auto flex items-center gap-1.5 overflow-x-auto py-1 px-2.5 rounded-full bg-[#1A231C]/90 backdrop-blur-md border border-white/10 max-w-full shadow-xl">
+            {[
+              { label: 'All 20 Pins', val: 'All' },
+              { label: 'Suites (11)', val: 'Suites' },
+              { label: 'Dining (3)', val: 'Dining' },
+              { label: 'Wellness (3)', val: 'Wellness' },
+              { label: 'Services (3)', val: 'Service' },
+            ].map((cat) => (
               <button
-                key={cat}
-                onClick={() => setActiveCategoryFilter(cat)}
+                key={cat.val}
+                onClick={() => setActiveCategoryFilter(cat.val)}
                 className={`px-3 py-1 rounded-full text-[11px] font-sans whitespace-nowrap transition-all ${
-                  activeCategoryFilter === cat
-                    ? 'bg-[#88A878] text-black font-semibold shadow'
+                  activeCategoryFilter === cat.val
+                    ? 'bg-[#88A878] text-[#1A231C] font-bold shadow'
                     : 'text-white/70 hover:text-white hover:bg-white/10'
                 }`}
               >
-                {cat}
+                {cat.label}
               </button>
             ))}
           </div>
@@ -397,16 +320,19 @@ function HomeContent() {
               <div className="space-y-4">
                 <div className="flex items-start gap-3 pr-8">
                   <div className="w-10 h-10 rounded-2xl bg-[#88A878]/25 border border-[#88A878]/50 flex items-center justify-center font-serif text-lg font-bold text-[#E5D5B8] shrink-0">
-                    {selectedEstatePin.number || '•'}
+                    {selectedEstatePin.num || selectedEstatePin.number || '•'}
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] font-mono tracking-widest uppercase px-2 py-0.5 rounded-full bg-[#88A878]/20 text-[#A6C498] border border-[#88A878]/30">
                         {selectedEstatePin.tag}
                       </span>
+                      <span className="text-[10px] font-mono text-white/50">
+                        • Location #{selectedEstatePin.num || selectedEstatePin.number}
+                      </span>
                     </div>
                     <h2 className="text-xl font-serif font-bold text-white mt-1">
-                      {selectedEstatePin.name}
+                      {selectedEstatePin.title || selectedEstatePin.name}
                     </h2>
                   </div>
                 </div>
