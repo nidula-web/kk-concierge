@@ -12,9 +12,10 @@ import {
   Compass,
   Copy,
   Check,
-  Sliders,
   Car,
   ShieldCheck,
+  Coffee,
+  Bell,
 } from 'lucide-react';
 import { KKPin } from '../data/kkPins';
 
@@ -52,14 +53,12 @@ export default function KKAdminModal({
   isOpen,
   onClose,
   pins,
-  onUpdatePinCoords,
   isCalibrating,
   onToggleCalibration,
 }: KKAdminModalProps) {
   const [activeTab, setActiveTab] = useState<'commission' | 'queue' | 'pins'>('commission');
   const [copied, setCopied] = useState(false);
 
-  // Live Buggy & Dispatch Queue State
   const [queue, setQueue] = useState<ServiceRequest[]>([
     {
       id: 'req-1',
@@ -95,7 +94,6 @@ export default function KKAdminModal({
     },
   ]);
 
-  // Commission Ledger Data
   const [ledger] = useState<CommissionLedger[]>([
     {
       id: 'led-1',
@@ -174,153 +172,163 @@ export default function KKAdminModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[2000] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-2xl max-h-[88vh] flex flex-col bg-[#141B15]/95 border border-white/15 rounded-2xl shadow-2xl overflow-hidden backdrop-blur-2xl text-[#F3F4F1]">
-        
-        {/* Modal Header */}
-        <div className="px-6 py-5 border-b border-white/10 flex items-center justify-between bg-black/40">
+    <div className="fixed inset-0 z-[2000] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="relative w-full max-w-2xl max-h-[88vh] flex flex-col bg-[#111512] border border-[#F5F2EB]/12 rounded-2xl shadow-[0_32px_90px_rgba(0,0,0,0.85)] overflow-hidden text-[#F5F2EB]">
+        {/* Header */}
+        <div className="px-6 py-4 border-b border-[#F5F2EB]/10 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#88A878]/20 border border-[#88A878]/40 flex items-center justify-center text-[#A6C498]">
-              <ShieldCheck className="w-5 h-5" />
+            <div className="w-8 h-8 rounded-lg border border-[#C8B08A]/30 bg-[#C8B08A]/10 flex items-center justify-center text-[#C8B08A]">
+              <ShieldCheck className="w-4 h-4 stroke-[1.5]" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base font-serif font-bold tracking-wider text-white">
-                  KAHANDA KANDA
+              <div className="flex items-center gap-2.5">
+                <h2 className="text-base font-serif font-normal tracking-wide text-[#F5F2EB]">
+                  Kahanda Kanda
                 </h2>
-                <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-[#88A878]/20 text-[#A6C498] border border-[#88A878]/30">
-                  GM Operations Console
+                <span className="text-[10px] uppercase tracking-[0.16em] text-[#C8B08A] border-l border-[#F5F2EB]/15 pl-2.5">
+                  Operations Console
                 </span>
               </div>
-              <p className="text-xs text-[#88A878]/80 font-sans mt-0.5">
-                Live Operations, Excursion Commissions & Masterplan Calibration
+              <p className="text-[11px] text-[#F5F2EB]/50 font-sans mt-0.5">
+                Excursion Commissions, Buggy Dispatch & Masterplan Calibration
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center bg-white/10 hover:bg-white/20 text-white/70 hover:text-white transition-all"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[#F5F2EB]/60 hover:text-[#F5F2EB] hover:bg-[#F5F2EB]/10 transition-colors"
+            aria-label="Close Operations Console"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4 stroke-[1.5]" />
           </button>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex border-b border-white/10 bg-white/5 px-6 pt-2">
+        <div className="flex border-b border-[#F5F2EB]/10 bg-[#141916] px-6 gap-6 overflow-x-auto no-scrollbar">
           <button
             onClick={() => setActiveTab('commission')}
-            className={`pb-3 px-3 text-xs font-medium font-sans flex items-center gap-2 border-b-2 transition-all ${
+            className={`py-3 text-xs font-sans flex items-center gap-2 border-b-2 whitespace-nowrap transition-colors ${
               activeTab === 'commission'
-                ? 'border-[#88A878] text-[#A6C498]'
-                : 'border-transparent text-white/60 hover:text-white'
+                ? 'border-[#C8B08A] text-[#F5F2EB] font-medium'
+                : 'border-transparent text-[#F5F2EB]/50 hover:text-[#F5F2EB]/85'
             }`}
           >
-            <TrendingUp className="w-3.5 h-3.5" />
-            Excursion Commission Yield
+            <TrendingUp className="w-3.5 h-3.5 stroke-[1.5]" />
+            Commission Yield
           </button>
           <button
             onClick={() => setActiveTab('queue')}
-            className={`pb-3 px-3 text-xs font-medium font-sans flex items-center gap-2 border-b-2 transition-all ${
+            className={`py-3 text-xs font-sans flex items-center gap-2 border-b-2 whitespace-nowrap transition-colors ${
               activeTab === 'queue'
-                ? 'border-[#88A878] text-[#A6C498]'
-                : 'border-transparent text-white/60 hover:text-white'
+                ? 'border-[#C8B08A] text-[#F5F2EB] font-medium'
+                : 'border-transparent text-[#F5F2EB]/50 hover:text-[#F5F2EB]/85'
             }`}
           >
-            <Car className="w-3.5 h-3.5" />
-            Live Buggy & Service Queue
-            <span className="w-4 h-4 rounded-full bg-[#88A878] text-black text-[10px] font-bold flex items-center justify-center">
+            <Car className="w-3.5 h-3.5 stroke-[1.5]" />
+            Buggy & Service Queue
+            <span className="px-1.5 py-0.5 rounded bg-[#C8B08A]/20 text-[#C8B08A] text-[10px] font-sans tabular-nums">
               {queue.filter((q) => q.status === 'Pending').length}
             </span>
           </button>
           <button
             onClick={() => setActiveTab('pins')}
-            className={`pb-3 px-3 text-xs font-medium font-sans flex items-center gap-2 border-b-2 transition-all ${
+            className={`py-3 text-xs font-sans flex items-center gap-2 border-b-2 whitespace-nowrap transition-colors ${
               activeTab === 'pins'
-                ? 'border-[#88A878] text-[#A6C498]'
-                : 'border-transparent text-white/60 hover:text-white'
+                ? 'border-[#C8B08A] text-[#F5F2EB] font-medium'
+                : 'border-transparent text-[#F5F2EB]/50 hover:text-[#F5F2EB]/85'
             }`}
           >
-            <Compass className="w-3.5 h-3.5" />
+            <Compass className="w-3.5 h-3.5 stroke-[1.5]" />
             Pin Calibration
           </button>
         </div>
 
-        {/* Modal Body */}
+        {/* Body */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
-
-          {/* TAB 1: COMMISSION LEDGER */}
           {activeTab === 'commission' && (
             <div className="space-y-6">
-              {/* KPI Stat Cards */}
-              <div className="grid grid-cols-3 gap-3">
-                <div className="p-3.5 rounded-xl bg-white/5 border border-white/10">
-                  <div className="flex items-center justify-between text-white/60 mb-1">
+              {/* KPI Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="p-4 rounded-xl bg-[#151A17] border border-[#F5F2EB]/10">
+                  <div className="flex items-center justify-between text-[#F5F2EB]/50 mb-1.5">
                     <span className="text-[11px] font-sans">Captured Revenue</span>
-                    <DollarSign className="w-3.5 h-3.5 text-[#88A878]" />
+                    <DollarSign className="w-3.5 h-3.5 text-[#C8B08A]" />
                   </div>
-                  <div className="text-xl font-bold font-serif text-white">$1,640 <span className="text-xs font-normal text-white/50">USD</span></div>
-                  <span className="text-[10px] text-[#A6C498] flex items-center gap-1 mt-1 font-mono">
-                    ↑ +22% vs last month
+                  <div className="text-xl font-serif font-medium tabular-nums text-[#F5F2EB]">
+                    $1,640 <span className="text-xs font-sans text-[#F5F2EB]/40">USD</span>
+                  </div>
+                  <span className="text-[10px] text-[#88A878] font-sans mt-1 block">
+                    +22% vs prior month
                   </span>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-white/5 border border-white/10">
-                  <div className="flex items-center justify-between text-white/60 mb-1">
+                <div className="p-4 rounded-xl bg-[#151A17] border border-[#F5F2EB]/10">
+                  <div className="flex items-center justify-between text-[#F5F2EB]/50 mb-1.5">
                     <span className="text-[11px] font-sans">Concierge Bookings</span>
-                    <CalendarCheck className="w-3.5 h-3.5 text-sky-400" />
+                    <CalendarCheck className="w-3.5 h-3.5 text-[#C8B08A]" />
                   </div>
-                  <div className="text-xl font-bold font-serif text-white">28 <span className="text-xs font-normal text-white/50">trips</span></div>
-                  <span className="text-[10px] text-sky-300 font-mono">100% via WhatsApp Portal</span>
+                  <div className="text-xl font-serif font-medium tabular-nums text-[#F5F2EB]">
+                    28 <span className="text-xs font-sans text-[#F5F2EB]/40">excursions</span>
+                  </div>
+                  <span className="text-[10px] text-[#F5F2EB]/45 font-sans mt-1 block">
+                    Tracked via WhatsApp Ref
+                  </span>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-white/5 border border-white/10">
-                  <div className="flex items-center justify-between text-white/60 mb-1">
-                    <span className="text-[11px] font-sans">Avg Commission Yield</span>
-                    <TrendingUp className="w-3.5 h-3.5 text-amber-400" />
+                <div className="p-4 rounded-xl bg-[#151A17] border border-[#F5F2EB]/10">
+                  <div className="flex items-center justify-between text-[#F5F2EB]/50 mb-1.5">
+                    <span className="text-[11px] font-sans">Average Margin</span>
+                    <TrendingUp className="w-3.5 h-3.5 text-[#C8B08A]" />
                   </div>
-                  <div className="text-xl font-bold font-serif text-[#E5D5B8]">18.5%</div>
-                  <span className="text-[10px] text-amber-300 font-mono">Guaranteed hotel margin</span>
+                  <div className="text-xl font-serif font-medium tabular-nums text-[#C8B08A]">
+                    18.5%
+                  </div>
+                  <span className="text-[10px] text-[#F5F2EB]/45 font-sans mt-1 block">
+                    Net estate commission
+                  </span>
                 </div>
               </div>
 
-              {/* Recent Commission Ledger Table */}
+              {/* Ledger Table */}
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-xs font-serif tracking-wider uppercase text-white/80">
-                    Live Commission Audit Log
+                  <h3 className="text-[11px] font-sans tracking-[0.16em] uppercase text-[#F5F2EB]/65">
+                    Commission Audit Ledger
                   </h3>
-                  <span className="text-[10px] text-[#88A878] font-mono">Auto-Tracked via Ref Codes</span>
+                  <span className="text-[11px] text-[#F5F2EB]/40 font-sans">
+                    Auto-attributed
+                  </span>
                 </div>
-                <div className="rounded-xl border border-white/10 overflow-hidden bg-black/30">
+                <div className="rounded-xl border border-[#F5F2EB]/10 overflow-x-auto bg-[#151A17]">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-white/5 border-b border-white/10 text-white/50 text-[10px] uppercase font-mono">
+                    <thead className="border-b border-[#F5F2EB]/10 text-[#F5F2EB]/45 text-[10px] uppercase tracking-wider font-sans">
                       <tr>
-                        <th className="py-2.5 px-3">Tour & Partner</th>
-                        <th className="py-2.5 px-3">Villa / Guest</th>
-                        <th className="py-2.5 px-3">Ref Code</th>
-                        <th className="py-2.5 px-3 text-right">Commission</th>
-                        <th className="py-2.5 px-3 text-right">Status</th>
+                        <th className="py-3 px-4 font-medium">Excursion</th>
+                        <th className="py-3 px-4 font-medium">Villa / Guest</th>
+                        <th className="py-3 px-4 font-medium">Ref Code</th>
+                        <th className="py-3 px-4 font-medium text-right">Commission</th>
+                        <th className="py-3 px-4 font-medium text-right">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/5">
+                    <tbody className="divide-y divide-[#F5F2EB]/6">
                       {ledger.map((item) => (
-                        <tr key={item.id} className="hover:bg-white/5 transition-colors">
-                          <td className="py-2.5 px-3">
-                            <div className="font-medium text-white">{item.tourName}</div>
-                            <div className="text-[10px] text-white/40">{item.value} gross</div>
+                        <tr key={item.id} className="hover:bg-[#F5F2EB]/[0.02] transition-colors">
+                          <td className="py-3 px-4">
+                            <div className="font-medium text-[#F5F2EB]">{item.tourName}</div>
+                            <div className="text-[11px] text-[#F5F2EB]/40 tabular-nums">{item.value} gross</div>
                           </td>
-                          <td className="py-2.5 px-3">
-                            <div className="text-white/90">{item.villa}</div>
-                            <div className="text-[10px] text-white/40">{item.guestName}</div>
+                          <td className="py-3 px-4">
+                            <div className="text-[#F5F2EB]/85">{item.villa}</div>
+                            <div className="text-[11px] text-[#F5F2EB]/40">{item.guestName}</div>
                           </td>
-                          <td className="py-2.5 px-3 font-mono text-[11px] text-[#A6C498]">
+                          <td className="py-3 px-4 font-mono text-[11px] text-[#C8B08A]">
                             {item.ref}
                           </td>
-                          <td className="py-2.5 px-3 text-right font-serif font-bold text-[#E5D5B8]">
+                          <td className="py-3 px-4 text-right font-sans font-medium tabular-nums text-[#F5F2EB]">
                             +{item.commission}
                           </td>
-                          <td className="py-2.5 px-3 text-right">
-                            <span className="inline-block px-2 py-0.5 rounded-full text-[9px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                          <td className="py-3 px-4 text-right">
+                            <span className="inline-block px-2 py-0.5 rounded text-[10px] font-sans bg-[#88A878]/15 text-[#A6C498] border border-[#88A878]/30">
                               {item.status}
                             </span>
                           </td>
@@ -333,13 +341,16 @@ export default function KKAdminModal({
             </div>
           )}
 
-          {/* TAB 2: LIVE BUGGY QUEUE */}
           {activeTab === 'queue' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-serif font-bold text-white">Active Guest Dispatch Queue</h3>
-                  <p className="text-xs text-white/50">Click status to transition dispatch stages</p>
+                  <h3 className="text-sm font-serif font-medium text-[#F5F2EB]">
+                    Active Guest Dispatch Queue
+                  </h3>
+                  <p className="text-xs text-[#F5F2EB]/50">
+                    Select a status badge to advance dispatch stage
+                  </p>
                 </div>
                 <button
                   onClick={() =>
@@ -355,51 +366,59 @@ export default function KKAdminModal({
                       ...prev,
                     ])
                   }
-                  className="px-2.5 py-1 rounded-lg bg-[#88A878]/20 border border-[#88A878]/40 text-[#A6C498] text-xs hover:bg-[#88A878]/30 transition-all font-sans"
+                  className="px-3 py-1.5 rounded-lg border border-[#F5F2EB]/15 hover:border-[#C8B08A] text-[#F5F2EB]/85 hover:text-[#C8B08A] text-xs font-sans transition-colors"
                 >
                   + Simulate Request
                 </button>
               </div>
 
-              <div className="space-y-2">
+              <div className="divide-y divide-[#F5F2EB]/8 rounded-xl border border-[#F5F2EB]/10 bg-[#151A17] overflow-hidden">
                 {queue.map((req) => (
                   <div
                     key={req.id}
-                    className="p-3.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-4 hover:border-white/20 transition-all"
+                    className="p-4 flex items-center justify-between gap-4"
                   >
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-[#1A231C] border border-white/15 flex items-center justify-center text-sm">
-                        {req.category === 'Buggy' ? '🛺' : req.category === 'Pavilion' ? '☕' : '🛎️'}
+                    <div className="flex items-center gap-3.5">
+                      <div className="w-8 h-8 rounded-lg bg-[#111512] border border-[#F5F2EB]/10 flex items-center justify-center text-[#C8B08A] shrink-0">
+                        {req.category === 'Buggy' ? (
+                          <Car className="w-4 h-4 stroke-[1.5]" />
+                        ) : req.category === 'Pavilion' ? (
+                          <Coffee className="w-4 h-4 stroke-[1.5]" />
+                        ) : (
+                          <Bell className="w-4 h-4 stroke-[1.5]" />
+                        )}
                       </div>
                       <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-serif font-bold text-white text-sm">{req.villa}</span>
-                          <span className="text-[10px] text-white/40 flex items-center gap-1 font-mono">
-                            <Clock className="w-2.5 h-2.5" />
+                        <div className="flex items-center gap-2.5">
+                          <span className="font-serif font-medium text-[#F5F2EB] text-sm">
+                            {req.villa}
+                          </span>
+                          <span className="text-[11px] text-[#F5F2EB]/40 flex items-center gap-1 font-sans">
+                            <Clock className="w-3 h-3" />
                             {req.timeAgo}
                           </span>
                         </div>
-                        <p className="text-xs text-white/70 mt-0.5">{req.request}</p>
+                        <p className="text-xs text-[#F5F2EB]/65 mt-0.5">{req.request}</p>
                       </div>
                     </div>
 
                     <button
                       onClick={() => advanceStatus(req.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-mono font-medium border transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                      className={`px-3 py-1.5 rounded-lg text-[11px] font-sans font-medium border transition-colors flex items-center gap-1.5 whitespace-nowrap ${
                         req.status === 'Pending'
-                          ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 hover:bg-amber-500/30 animate-pulse'
+                          ? 'bg-[#C8B08A]/15 text-[#E5D5B8] border-[#C8B08A]/40 hover:bg-[#C8B08A]/25'
                           : req.status === 'Dispatched'
-                          ? 'bg-sky-500/20 text-sky-300 border-sky-500/40 hover:bg-sky-500/30'
-                          : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 opacity-70'
+                          ? 'bg-[#88A878]/15 text-[#A6C498] border-[#88A878]/40 hover:bg-[#88A878]/25'
+                          : 'bg-[#F5F2EB]/5 text-[#F5F2EB]/50 border-[#F5F2EB]/10'
                       }`}
                     >
                       {req.status === 'Pending' && <Send className="w-3 h-3" />}
-                      {req.status === 'Dispatched' && <Clock className="w-3 h-3 animate-spin" />}
+                      {req.status === 'Dispatched' && <Clock className="w-3 h-3" />}
                       {req.status === 'Completed' && <CheckCircle2 className="w-3 h-3" />}
                       {req.status === 'Pending'
                         ? 'Mark Dispatched'
                         : req.status === 'Dispatched'
-                        ? 'In Transit → Complete'
+                        ? 'Complete'
                         : 'Completed'}
                     </button>
                   </div>
@@ -408,22 +427,23 @@ export default function KKAdminModal({
             </div>
           )}
 
-          {/* TAB 3: PIN CALIBRATION */}
           {activeTab === 'pins' && (
             <div className="space-y-4">
-              <div className="p-3.5 rounded-xl bg-[#88A878]/15 border border-[#88A878]/30 flex items-center justify-between">
+              <div className="p-4 rounded-xl bg-[#151A17] border border-[#F5F2EB]/10 flex items-center justify-between gap-4">
                 <div>
-                  <h4 className="text-xs font-serif font-bold text-[#E5D5B8]">Masterplan Pin Calibration Mode</h4>
-                  <p className="text-[11px] text-white/70 mt-0.5">
-                    Click anywhere on the Estate Map to capture exact [Y, X] pixel coordinates.
+                  <h4 className="text-xs font-serif font-medium text-[#F5F2EB]">
+                    Masterplan Pin Calibration Mode
+                  </h4>
+                  <p className="text-[11px] text-[#F5F2EB]/55 mt-0.5">
+                    Click anywhere on the Estate Map to log [Y, X] coordinates to the console.
                   </p>
                 </div>
                 <button
                   onClick={onToggleCalibration}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-mono font-medium border transition-all ${
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-sans font-medium border transition-colors shrink-0 ${
                     isCalibrating
-                      ? 'bg-red-500/30 text-red-200 border-red-500/50'
-                      : 'bg-white/10 text-white hover:bg-white/20 border-white/20'
+                      ? 'bg-rose-500/20 text-rose-200 border-rose-400/40'
+                      : 'border-[#F5F2EB]/20 text-[#F5F2EB] hover:border-[#C8B08A]'
                   }`}
                 >
                   {isCalibrating ? 'Exit Calibration' : 'Enable Calibration'}
@@ -431,45 +451,59 @@ export default function KKAdminModal({
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-xs text-white/60">Configured Locations ({pins.length})</span>
+                <span className="text-xs text-[#F5F2EB]/55">
+                  Configured Locations ({pins.length})
+                </span>
                 <button
                   onClick={copyPinsJson}
-                  className="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs flex items-center gap-1.5 transition-all font-mono"
+                  className="px-3 py-1.5 rounded-lg border border-[#F5F2EB]/15 hover:border-[#C8B08A] text-[#F5F2EB] text-xs flex items-center gap-1.5 transition-colors font-sans"
                 >
-                  {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                  {copied ? 'Copied to Clipboard!' : 'Copy Config'}
+                  {copied ? (
+                    <Check className="w-3.5 h-3.5 text-[#88A878]" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                  {copied ? 'Copied' : 'Copy Config'}
                 </button>
               </div>
 
-              <div className="max-h-56 overflow-y-auto rounded-xl border border-white/10 bg-black/30 divide-y divide-white/5">
+              <div className="max-h-56 overflow-y-auto rounded-xl border border-[#F5F2EB]/10 bg-[#151A17] divide-y divide-[#F5F2EB]/6">
                 {pins.map((pin) => (
-                  <div key={pin.id} className="p-2.5 flex items-center justify-between text-xs hover:bg-white/5">
-                    <div className="flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-white/10 text-white/80 flex items-center justify-center font-mono text-[10px]">
+                  <div
+                    key={pin.id}
+                    className="px-4 py-2.5 flex items-center justify-between text-xs"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className="w-5 h-5 rounded border border-[#F5F2EB]/15 text-[#F5F2EB]/70 flex items-center justify-center font-sans tabular-nums text-[10px]">
                         {pin.num || pin.number || '•'}
                       </span>
-                      <span className="font-serif font-medium text-white">{pin.title || pin.name}</span>
-                      <span className="text-[10px] text-[#A6C498] bg-[#88A878]/20 px-1.5 py-0.5 rounded">
+                      <span className="font-serif text-[#F5F2EB]">
+                        {pin.title || pin.name}
+                      </span>
+                      <span className="text-[10px] text-[#C8B08A] font-sans">
                         {pin.tag}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 font-mono text-[11px] text-white/60">
-                      <span>[{pin.coords[0]}, {pin.coords[1]}]</span>
-                    </div>
+                    <span className="font-mono text-[11px] text-[#F5F2EB]/50 tabular-nums">
+                      [{pin.coords[0]}, {pin.coords[1]}]
+                    </span>
                   </div>
                 ))}
               </div>
             </div>
           )}
-
         </div>
 
-        {/* Modal Footer */}
-        <div className="px-6 py-3 border-t border-white/10 bg-black/40 flex items-center justify-between text-[11px] text-white/40">
-          <span>Kahanda Kanda Galle • Confidential Hotel Operations</span>
-          <span>Shortcut: Press <kbd className="px-1.5 py-0.5 rounded bg-white/10 font-mono text-white/80">E</kbd> to toggle</span>
+        {/* Footer */}
+        <div className="px-6 py-3 border-t border-[#F5F2EB]/10 bg-[#0E120F] flex items-center justify-between text-[11px] text-[#F5F2EB]/40">
+          <span>Kahanda Kanda • Galle</span>
+          <span>
+            Shortcut:{' '}
+            <kbd className="px-1.5 py-0.5 rounded border border-[#F5F2EB]/15 font-mono text-[#F5F2EB]/70">
+              E
+            </kbd>
+          </span>
         </div>
-
       </div>
     </div>
   );

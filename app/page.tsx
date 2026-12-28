@@ -8,17 +8,10 @@ import {
   MapPin,
   Navigation,
   MessageSquare,
-  Sparkles,
-  ChevronUp,
   X,
-  Phone,
-  Clock,
-  Layers,
   Settings,
-  Shield,
-  Coffee,
-  CheckCircle,
   UtensilsCrossed,
+  ArrowUpRight,
 } from 'lucide-react';
 import type { KKPin } from './data/kkPins';
 import { KK_DEFAULT_PINS } from './data/kkPins';
@@ -26,12 +19,13 @@ import type { KKExcursion } from './components/KKCoastMap';
 import KKAdminModal from './components/KKAdminModal';
 import InVillaDining from './components/InVillaDining';
 
-// Loading fallback component
 function MapLoader({ text }: { text: string }) {
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center bg-[#1A231C] text-[#88A878]">
-      <div className="w-10 h-10 border-2 border-[#88A878] border-t-transparent rounded-full animate-spin mb-3" />
-      <span className="font-serif tracking-widest text-xs text-[#E5D5B8] uppercase">{text}</span>
+    <div className="w-full h-full flex flex-col items-center justify-center bg-[#111512] text-[#C8B08A]">
+      <div className="w-8 h-8 border border-[#C8B08A]/60 border-t-transparent rounded-full animate-spin mb-3" />
+      <span className="font-serif tracking-[0.2em] text-[11px] text-[#F5F2EB]/70 uppercase">
+        {text}
+      </span>
     </div>
   );
 }
@@ -39,15 +33,14 @@ function MapLoader({ text }: { text: string }) {
 // Dynamic Imports with SSR disabled to prevent Leaflet window errors
 const KKMapViewer = dynamic(() => import('./components/KKMapViewer'), {
   ssr: false,
-  loading: () => <MapLoader text="Loading Estate Masterplan..." />,
+  loading: () => <MapLoader text="Loading Estate Masterplan" />,
 });
 
 const KKCoastMap = dynamic(() => import('./components/KKCoastMap'), {
   ssr: false,
-  loading: () => <MapLoader text="Loading South Coast Regional Map..." />,
+  loading: () => <MapLoader text="Loading South Coast Map" />,
 });
 
-// Curated Regional Excursions
 const EXCURSIONS_LIST: KKExcursion[] = [
   {
     id: 'kk-beach',
@@ -57,9 +50,9 @@ const EXCURSIONS_LIST: KKExcursion[] = [
     time: '15 mins drive',
     distance: '8.4 km',
     coords: [5.9922, 80.3015],
-    desc: 'Complimentary private transfer to sister beachfront retreat for ocean swimming, daybeds, and fresh seafood.',
+    desc: 'Complimentary private transfer to our sister beachfront retreat for ocean swimming, daybeds, and fresh seafood.',
     token: 'KK-BEACH-VIP',
-    highlights: ['Reserved VIP Beach Daybeds', 'Fresh Oceanfront Dining', 'Complimentary Estate Shuttle'],
+    highlights: ['Reserved Beach Daybeds', 'Oceanfront Dining', 'Complimentary Estate Shuttle'],
   },
   {
     id: 'koggala-lake',
@@ -69,9 +62,9 @@ const EXCURSIONS_LIST: KKExcursion[] = [
     time: '8 mins drive',
     distance: '4.2 km',
     coords: [6.0028, 80.3312],
-    desc: 'Private wooden boat cruise across Sri Lanka’s largest natural lake. Visit Cinnamon Island and hidden Buddhist monasteries.',
+    desc: 'Private wooden boat cruise across Sri Lanka’s largest natural lake. Visit Cinnamon Island and secluded monasteries.',
     token: 'KK-LAKE-BOAT',
-    highlights: ['Cinnamon harvesting demonstration', 'Rare bird & water monitor watching', 'Temple Island blessing'],
+    highlights: ['Cinnamon Harvesting Demo', 'Bird & Wildlife Watching', 'Temple Island Visit'],
   },
   {
     id: 'galle-fort',
@@ -83,7 +76,7 @@ const EXCURSIONS_LIST: KKExcursion[] = [
     coords: [6.0270, 80.2170],
     desc: 'Curated walking tour of 17th-century Dutch ramparts, gemstone boutiques, and colonial heritage cafes.',
     token: 'KK-GALLE-WALK',
-    highlights: ['17th-century Dutch Lighthouse', 'Pedlar Street jewelers', 'Private historian guide available'],
+    highlights: ['17th-Century Lighthouse', 'Pedlar Street Boutiques', 'Private Historian Guide'],
   },
   {
     id: 'handunugoda-tea',
@@ -93,9 +86,9 @@ const EXCURSIONS_LIST: KKExcursion[] = [
     time: '10 mins drive',
     distance: '5.1 km',
     coords: [6.0090, 80.3620],
-    desc: 'Tour the estate famous for untouched Virgin White Tea, plucked using golden scissors without human skin contact.',
+    desc: 'Tour the estate renowned for Virgin White Tea, plucked using golden scissors without human skin contact.',
     token: 'KK-TEA-TOUR',
-    highlights: ['World-renowned Virgin White Tea tasting', 'Working British-era factory tour', 'Exclusive tea pairing'],
+    highlights: ['Virgin White Tea Tasting', 'Heritage Factory Tour', 'Private Tea Pairing'],
   },
   {
     id: 'kabalana-surf',
@@ -105,36 +98,34 @@ const EXCURSIONS_LIST: KKExcursion[] = [
     time: '18 mins drive',
     distance: '9.6 km',
     coords: [5.9754, 80.3542],
-    desc: 'Sri Lanka’s premier A-frame reef break. Includes private board rental and certified local coach arrangement.',
+    desc: 'Sri Lanka’s premier A-frame reef break, with private board rental and certified local coaching.',
     token: 'KK-SURF-KAB',
-    highlights: ['Legendary A-frame reef break', 'ISA certified private coaches', 'Beachside sunset coconut stands'],
+    highlights: ['A-Frame Reef Break', 'ISA Certified Coaches', 'Beachside Refreshments'],
   },
 ];
 
 function HomeContent() {
   const searchParams = useSearchParams();
 
-  // Navigation State — All 20 pins loaded from KK_DEFAULT_PINS
   const [activeTab, setActiveTab] = useState<'estate' | 'excursions'>('estate');
   const [estatePins, setEstatePins] = useState<KKPin[]>(KK_DEFAULT_PINS);
-  const [selectedEstatePin, setSelectedEstatePin] = useState<KKPin | null>(KK_DEFAULT_PINS[18] || KK_DEFAULT_PINS[0]); // Dubu Suite by default
+  const [selectedEstatePin, setSelectedEstatePin] = useState<KKPin | null>(
+    KK_DEFAULT_PINS[18] || KK_DEFAULT_PINS[0]
+  );
   const [selectedExcursion, setSelectedExcursion] = useState<KKExcursion | null>(EXCURSIONS_LIST[0]);
   const [isDrawerOpen, setIsDrawerOpen] = useState(true);
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<string>('All');
 
-  // Admin & Calibration State
   const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
   const [isCalibrating, setIsCalibrating] = useState(false);
   const [isDiningOpen, setIsDiningOpen] = useState(false);
 
-  // Initialize search param triggers
   useEffect(() => {
     if (searchParams?.get('admin') === 'true') {
       setIsAdminModalOpen(true);
     }
   }, [searchParams]);
 
-  // Keyboard shortcut: 'E' opens admin / calibration mode
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
@@ -146,7 +137,6 @@ function HomeContent() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Update pin coordinates callback
   const handleUpdatePinCoords = (pinId: string, coords: [number, number]) => {
     setEstatePins((prev) =>
       prev.map((p) => (p.id === pinId ? { ...p, coords } : p))
@@ -157,9 +147,8 @@ function HomeContent() {
     console.log(`[KK Masterplan Click]: [${coords[0]}, ${coords[1]}]`);
   };
 
-  // WhatsApp concierge links
   const whatsappBuggyUrl = useMemo(() => {
-    const loc = selectedEstatePin ? (selectedEstatePin.title || selectedEstatePin.name) : 'Estate';
+    const loc = selectedEstatePin ? selectedEstatePin.title || selectedEstatePin.name : 'Estate';
     const text = encodeURIComponent(
       `Hello Kahanda Kanda Concierge, I am at ${loc} and would like to request assistance / service.`
     );
@@ -180,64 +169,63 @@ function HomeContent() {
   }, [selectedExcursion]);
 
   return (
-    <main className="relative w-screen h-screen overflow-hidden bg-[#1A231C] text-[#F3F4F1] font-sans">
-      
-      {/* ================= TOP PINNED BRANDED HEADER ================= */}
-      <header className="absolute top-4 left-4 right-4 z-[1000] pointer-events-none flex flex-col md:flex-row items-center justify-between gap-3">
-        {/* Brand Plaque */}
-        <div className="pointer-events-auto px-5 py-3 rounded-2xl bg-[#1A231C]/85 backdrop-blur-xl border border-white/15 shadow-2xl flex items-center gap-4 transition-all hover:border-[#88A878]/50">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#88A878]/30 to-[#1A231C] border border-[#88A878]/40 flex items-center justify-center text-[#E5D5B8] shadow-inner font-serif text-lg font-bold">
+    <main className="relative w-screen h-screen overflow-hidden bg-[#111512] text-[#F5F2EB] font-sans">
+      {/* ================= TOP ARCHITECTURAL HEADER ================= */}
+      <header className="absolute top-4 left-4 right-4 z-[1000] pointer-events-none flex flex-col md:flex-row items-center justify-between gap-2.5">
+        {/* Brand Crest */}
+        <div className="pointer-events-auto px-4 py-2.5 rounded-xl bg-[#111512]/90 backdrop-blur-xl border border-[#F5F2EB]/12 shadow-[0_12px_32px_rgba(0,0,0,0.45)] flex items-center gap-3.5">
+          <div className="w-8 h-8 rounded-lg border border-[#C8B08A]/40 bg-[#C8B08A]/10 flex items-center justify-center text-[#C8B08A] font-serif text-sm tracking-wider">
             KK
           </div>
           <div>
-            <h1 className="text-lg font-serif tracking-[0.2em] font-bold text-white uppercase flex items-center gap-2">
-              KAHANDA KANDA
-              <span className="w-1.5 h-1.5 rounded-full bg-[#88A878]" />
+            <h1 className="text-sm md:text-base font-serif tracking-[0.22em] font-normal text-[#F5F2EB] uppercase leading-tight">
+              Kahanda Kanda
             </h1>
-            <p className="text-[11px] font-sans tracking-wider text-[#A6C498]/90 font-medium uppercase">
+            <p className="text-[10px] font-sans tracking-[0.16em] text-[#C8B08A] uppercase mt-0.5">
               Galle • Boutique Tea Estate
             </p>
           </div>
         </div>
 
-        {/* Dual Tab Switcher + In-Villa Dining Trigger */}
-        <div className="pointer-events-auto p-1.5 rounded-2xl bg-[#1A231C]/90 backdrop-blur-xl border border-white/15 shadow-2xl flex items-center gap-1 sm:gap-1.5 max-w-full overflow-x-auto">
+        {/* Navigation Control */}
+        <nav className="pointer-events-auto p-1 rounded-xl bg-[#111512]/90 backdrop-blur-xl border border-[#F5F2EB]/12 shadow-[0_12px_32px_rgba(0,0,0,0.45)] flex items-center gap-1 max-w-full overflow-x-auto no-scrollbar">
           <button
             onClick={() => {
               setActiveTab('estate');
               setIsDrawerOpen(true);
             }}
-            className={`px-3.5 sm:px-5 py-2 rounded-xl text-[11px] sm:text-xs font-serif font-bold tracking-wider uppercase transition-all duration-300 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap ${
+            className={`px-3.5 sm:px-4 py-2 rounded-lg text-[11px] font-sans font-medium tracking-[0.08em] uppercase transition-colors flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'estate'
-                ? 'bg-[#88A878] text-[#1A231C] shadow-lg shadow-[#88A878]/30'
-                : 'text-white/70 hover:text-white hover:bg-white/5'
+                ? 'bg-[#F5F2EB] text-[#111512]'
+                : 'text-[#F5F2EB]/65 hover:text-[#F5F2EB] hover:bg-[#F5F2EB]/5'
             }`}
           >
-            <Compass className="w-3.5 h-3.5" />
-            Estate Map ({estatePins.length})
+            <Compass className="w-3.5 h-3.5 stroke-[1.5]" />
+            Estate Map
           </button>
           <button
             onClick={() => {
               setActiveTab('excursions');
               setIsDrawerOpen(true);
             }}
-            className={`px-3.5 sm:px-5 py-2 rounded-xl text-[11px] sm:text-xs font-serif font-bold tracking-wider uppercase transition-all duration-300 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap ${
+            className={`px-3.5 sm:px-4 py-2 rounded-lg text-[11px] font-sans font-medium tracking-[0.08em] uppercase transition-colors flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'excursions'
-                ? 'bg-[#88A878] text-[#1A231C] shadow-lg shadow-[#88A878]/30'
-                : 'text-white/70 hover:text-white hover:bg-white/5'
+                ? 'bg-[#F5F2EB] text-[#111512]'
+                : 'text-[#F5F2EB]/65 hover:text-[#F5F2EB] hover:bg-[#F5F2EB]/5'
             }`}
           >
-            <MapPin className="w-3.5 h-3.5" />
+            <MapPin className="w-3.5 h-3.5 stroke-[1.5]" />
             Excursions
           </button>
+          <div className="w-px h-4 bg-[#F5F2EB]/12 mx-0.5 shrink-0" />
           <button
             onClick={() => setIsDiningOpen(true)}
-            className="px-3.5 sm:px-5 py-2 rounded-xl text-[11px] sm:text-xs font-serif font-bold tracking-wider uppercase transition-all duration-300 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap bg-[#C5A880]/15 text-[#E5D5B8] border border-[#C5A880]/30 hover:bg-[#C5A880]/25"
+            className="px-3.5 sm:px-4 py-2 rounded-lg text-[11px] font-sans font-medium tracking-[0.08em] uppercase transition-colors flex items-center gap-1.5 whitespace-nowrap text-[#C8B08A] hover:bg-[#C8B08A]/10"
           >
-            <UtensilsCrossed className="w-3.5 h-3.5 text-[#C5A880]" />
+            <UtensilsCrossed className="w-3.5 h-3.5 stroke-[1.5]" />
             In-Villa Dining
           </button>
-        </div>
+        </nav>
       </header>
 
       {/* ================= MAIN INTERACTIVE MAP CANVAS ================= */}
@@ -265,24 +253,24 @@ function HomeContent() {
         )}
       </div>
 
-      {/* ================= QUICK SELECTION TRAY (TOP-RIGHT / PILL CAROUSEL) ================= */}
-      <div className="absolute top-24 left-4 right-4 z-[900] pointer-events-none flex justify-center">
+      {/* ================= SUBTLE FILTER BAR ================= */}
+      <div className="absolute top-[116px] md:top-[76px] left-4 right-4 z-[900] pointer-events-none flex justify-center">
         {activeTab === 'estate' ? (
-          <div className="pointer-events-auto flex items-center gap-1.5 overflow-x-auto py-1 px-2.5 rounded-full bg-[#1A231C]/90 backdrop-blur-md border border-white/10 max-w-full shadow-xl">
+          <div className="pointer-events-auto flex items-center gap-1 overflow-x-auto py-1 px-1.5 rounded-lg bg-[#111512]/85 backdrop-blur-md border border-[#F5F2EB]/10 max-w-full no-scrollbar">
             {[
-              { label: 'All 20 Pins', val: 'All' },
-              { label: 'Suites (11)', val: 'Suites' },
-              { label: 'Dining (3)', val: 'Dining' },
-              { label: 'Wellness (3)', val: 'Wellness' },
-              { label: 'Services (3)', val: 'Service' },
+              { label: 'All (20)', val: 'All' },
+              { label: 'Suites', val: 'Suites' },
+              { label: 'Dining', val: 'Dining' },
+              { label: 'Wellness', val: 'Wellness' },
+              { label: 'Services', val: 'Service' },
             ].map((cat) => (
               <button
                 key={cat.val}
                 onClick={() => setActiveCategoryFilter(cat.val)}
-                className={`px-3 py-1 rounded-full text-[11px] font-sans whitespace-nowrap transition-all ${
+                className={`px-3 py-1 rounded-md text-[11px] font-sans whitespace-nowrap transition-colors ${
                   activeCategoryFilter === cat.val
-                    ? 'bg-[#88A878] text-[#1A231C] font-bold shadow'
-                    : 'text-white/70 hover:text-white hover:bg-white/10'
+                    ? 'bg-[#C8B08A]/20 text-[#C8B08A] font-medium'
+                    : 'text-[#F5F2EB]/60 hover:text-[#F5F2EB]'
                 }`}
               >
                 {cat.label}
@@ -290,7 +278,7 @@ function HomeContent() {
             ))}
           </div>
         ) : (
-          <div className="pointer-events-auto flex items-center gap-2 overflow-x-auto py-1.5 px-3 rounded-full bg-[#1A231C]/85 backdrop-blur-md border border-white/10 max-w-full">
+          <div className="pointer-events-auto flex items-center gap-1 overflow-x-auto py-1 px-1.5 rounded-lg bg-[#111512]/85 backdrop-blur-md border border-[#F5F2EB]/10 max-w-full no-scrollbar">
             {EXCURSIONS_LIST.map((item) => (
               <button
                 key={item.id}
@@ -298,13 +286,12 @@ function HomeContent() {
                   setSelectedExcursion(item);
                   setIsDrawerOpen(true);
                 }}
-                className={`px-3 py-1 rounded-full text-xs font-sans whitespace-nowrap flex items-center gap-1.5 transition-all ${
+                className={`px-3 py-1 rounded-md text-[11px] font-sans whitespace-nowrap flex items-center gap-1.5 transition-colors ${
                   selectedExcursion?.id === item.id
-                    ? 'bg-[#88A878] text-[#1A231C] font-semibold shadow'
-                    : 'text-white/75 hover:text-white bg-white/5 hover:bg-white/10'
+                    ? 'bg-[#C8B08A]/20 text-[#C8B08A] font-medium'
+                    : 'text-[#F5F2EB]/60 hover:text-[#F5F2EB]'
                 }`}
               >
-                <span>{item.emoji}</span>
                 <span>{item.name.split(' ')[0]}</span>
               </button>
             ))}
@@ -312,164 +299,143 @@ function HomeContent() {
         )}
       </div>
 
-      {/* ================= FLOATING LUXURY BOTTOM DRAWER ================= */}
+      {/* ================= EDITORIAL BOTTOM SHEET DRAWER ================= */}
       {isDrawerOpen && (
-        <div className="absolute bottom-6 left-4 right-4 md:left-1/2 md:-translate-x-1/2 md:w-[620px] z-[1000] pointer-events-auto animate-in slide-in-from-bottom duration-300">
-          <div className="relative rounded-3xl bg-[#141B15]/90 backdrop-blur-2xl border border-white/20 p-5 md:p-6 shadow-[0_20px_50px_rgba(0,0,0,0.8)] text-[#F3F4F1]">
-            
-            {/* Drawer Close / Minimize Handle */}
+        <div className="absolute bottom-5 left-4 right-4 md:left-1/2 md:-translate-x-1/2 md:w-[580px] z-[1000] pointer-events-auto animate-in slide-in-from-bottom duration-200">
+          <div className="relative rounded-2xl bg-[#111512]/94 backdrop-blur-xl border border-[#F5F2EB]/12 p-5 md:p-6 shadow-[0_24px_60px_rgba(0,0,0,0.75)] text-[#F5F2EB]">
             <button
               onClick={() => setIsDrawerOpen(false)}
-              className="absolute top-4 right-4 w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/70 hover:text-white transition-all"
+              className="absolute top-4 right-4 w-7 h-7 rounded-full flex items-center justify-center text-[#F5F2EB]/50 hover:text-[#F5F2EB] hover:bg-[#F5F2EB]/10 transition-colors"
+              aria-label="Close detail sheet"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4 stroke-[1.5]" />
             </button>
 
-            {/* TAB 1: ESTATE PIN DRAWER DETAILS */}
             {activeTab === 'estate' && selectedEstatePin && (
-              <div className="space-y-4">
-                <div className="flex items-start gap-3 pr-8">
-                  <div className="w-10 h-10 rounded-2xl bg-[#88A878]/25 border border-[#88A878]/50 flex items-center justify-center font-serif text-lg font-bold text-[#E5D5B8] shrink-0">
+              <div className="space-y-3.5">
+                <div className="flex items-start gap-3.5 pr-8">
+                  <div className="w-9 h-9 rounded-lg border border-[#C8B08A]/40 bg-[#C8B08A]/10 flex items-center justify-center font-serif text-sm text-[#C8B08A] shrink-0 tabular-nums">
                     {selectedEstatePin.num || selectedEstatePin.number || '•'}
                   </div>
                   <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-mono tracking-widest uppercase px-2 py-0.5 rounded-full bg-[#88A878]/20 text-[#A6C498] border border-[#88A878]/30">
-                        {selectedEstatePin.tag}
-                      </span>
-                      <span className="text-[10px] font-mono text-white/50">
-                        • Location #{selectedEstatePin.num || selectedEstatePin.number}
+                    <div className="flex items-center gap-2 text-[10px] tracking-[0.16em] uppercase text-[#C8B08A]">
+                      <span>{selectedEstatePin.tag}</span>
+                      <span className="text-[#F5F2EB]/30">•</span>
+                      <span className="text-[#F5F2EB]/50">
+                        Location {selectedEstatePin.num || selectedEstatePin.number}
                       </span>
                     </div>
-                    <h2 className="text-xl font-serif font-bold text-white mt-1">
+                    <h2 className="text-xl font-serif font-normal text-[#F5F2EB] mt-0.5">
                       {selectedEstatePin.title || selectedEstatePin.name}
                     </h2>
                   </div>
                 </div>
 
-                <p className="text-xs text-[#E5D5B8]/80 font-sans leading-relaxed">
+                <p className="text-xs text-[#F5F2EB]/70 font-sans leading-relaxed">
                   {selectedEstatePin.desc}
                 </p>
 
-                {selectedEstatePin.specs && (
-                  <div className="text-[11px] font-mono text-[#A6C498] bg-white/5 px-3 py-1.5 rounded-xl border border-white/5">
-                    {selectedEstatePin.specs}
-                  </div>
-                )}
-
                 {selectedEstatePin.highlights && (
-                  <div className="flex flex-wrap gap-1.5 pt-1">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-[11px] text-[#F5F2EB]/55 font-sans">
                     {selectedEstatePin.highlights.map((h, i) => (
-                      <span
-                        key={i}
-                        className="text-[10px] font-sans px-2.5 py-1 rounded-lg bg-black/30 border border-white/10 text-white/70"
-                      >
-                        ✓ {h}
+                      <span key={i} className="flex items-center gap-1.5">
+                        {i > 0 && <span className="text-[#C8B08A]/50">•</span>}
+                        <span>{h}</span>
                       </span>
                     ))}
                   </div>
                 )}
 
-                {/* WhatsApp Action Button */}
                 <div className="pt-2">
                   <a
                     href={whatsappBuggyUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#88A878] to-[#6C8E5E] text-[#1A231C] font-serif font-bold text-sm tracking-wider uppercase flex items-center justify-center gap-2 shadow-lg shadow-[#88A878]/25 hover:brightness-110 active:scale-[0.99] transition-all"
+                    className="w-full py-3 px-4 rounded-xl bg-[#F5F2EB] hover:bg-[#E8E2D5] text-[#111512] font-sans font-medium text-xs tracking-[0.12em] uppercase flex items-center justify-center gap-2 transition-colors"
                   >
-                    <MessageSquare className="w-4 h-4" />
+                    <MessageSquare className="w-3.5 h-3.5 stroke-[1.75]" />
                     Request Buggy / Pavilion Service
                   </a>
                 </div>
               </div>
             )}
 
-            {/* TAB 2: EXCURSION DRAWER DETAILS (WITH DUAL ACTION BUTTONS) */}
             {activeTab === 'excursions' && selectedExcursion && (
-              <div className="space-y-4">
-                <div className="flex items-start gap-3 pr-8">
-                  <div className="w-11 h-11 rounded-2xl bg-[#88A878]/20 border border-[#88A878]/40 flex items-center justify-center text-2xl shrink-0">
+              <div className="space-y-3.5">
+                <div className="flex items-start gap-3.5 pr-8">
+                  <div className="w-10 h-10 rounded-lg border border-[#F5F2EB]/15 bg-[#181E1A] flex items-center justify-center text-xl shrink-0">
                     {selectedExcursion.emoji}
                   </div>
                   <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-mono tracking-widest uppercase px-2 py-0.5 rounded-full bg-[#88A878]/20 text-[#A6C498] border border-[#88A878]/30">
-                        {selectedExcursion.category}
-                      </span>
-                      <span className="text-[10px] font-mono text-white/60">
-                        • {selectedExcursion.time} ({selectedExcursion.distance})
+                    <div className="flex items-center gap-2 text-[10px] tracking-[0.16em] uppercase text-[#C8B08A]">
+                      <span>{selectedExcursion.category}</span>
+                      <span className="text-[#F5F2EB]/30">•</span>
+                      <span className="text-[#F5F2EB]/55">
+                        {selectedExcursion.time} ({selectedExcursion.distance})
                       </span>
                     </div>
-                    <h2 className="text-xl font-serif font-bold text-white mt-1">
+                    <h2 className="text-xl font-serif font-normal text-[#F5F2EB] mt-0.5">
                       {selectedExcursion.name}
                     </h2>
                   </div>
                 </div>
 
-                <p className="text-xs text-[#E5D5B8]/80 font-sans leading-relaxed">
+                <p className="text-xs text-[#F5F2EB]/70 font-sans leading-relaxed">
                   {selectedExcursion.desc}
                 </p>
 
                 {selectedExcursion.highlights && (
-                  <div className="flex flex-wrap gap-1.5 pt-1">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-[11px] text-[#F5F2EB]/55 font-sans">
                     {selectedExcursion.highlights.map((h, i) => (
-                      <span
-                        key={i}
-                        className="text-[10px] font-sans px-2.5 py-1 rounded-lg bg-black/30 border border-white/10 text-white/70"
-                      >
-                        ✓ {h}
+                      <span key={i} className="flex items-center gap-1.5">
+                        {i > 0 && <span className="text-[#C8B08A]/50">•</span>}
+                        <span>{h}</span>
                       </span>
                     ))}
                   </div>
                 )}
 
-                {/* Dual Action Buttons: Directions + WhatsApp Concierge Booking */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
                   <a
                     href={googleMapsDirectionsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="py-3 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white font-serif font-bold text-xs tracking-wider uppercase flex items-center justify-center gap-2 border border-white/15 transition-all"
+                    className="py-3 px-4 rounded-xl border border-[#F5F2EB]/20 hover:border-[#C8B08A] text-[#F5F2EB] font-sans font-medium text-[11px] tracking-[0.12em] uppercase flex items-center justify-center gap-2 transition-colors"
                   >
-                    <Navigation className="w-3.5 h-3.5 text-[#88A878]" />
-                    Directions (Google Maps)
+                    <Navigation className="w-3.5 h-3.5 text-[#C8B08A] stroke-[1.5]" />
+                    Directions
+                    <ArrowUpRight className="w-3 h-3 text-[#F5F2EB]/50" />
                   </a>
 
                   <a
                     href={whatsappExcursionUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="py-3 px-4 rounded-xl bg-gradient-to-r from-[#88A878] to-[#6C8E5E] text-[#1A231C] font-serif font-bold text-xs tracking-wider uppercase flex items-center justify-center gap-2 shadow-lg shadow-[#88A878]/25 hover:brightness-110 active:scale-[0.99] transition-all"
+                    className="py-3 px-4 rounded-xl bg-[#F5F2EB] hover:bg-[#E8E2D5] text-[#111512] font-sans font-medium text-[11px] tracking-[0.12em] uppercase flex items-center justify-center gap-2 transition-colors"
                   >
-                    <MessageSquare className="w-3.5 h-3.5" />
-                    Book via Concierge WhatsApp
+                    <MessageSquare className="w-3.5 h-3.5 stroke-[1.75]" />
+                    Book via Concierge
                   </a>
-                </div>
-
-                <div className="text-[10px] text-center font-mono text-white/40 pt-0.5">
-                  Commission Ref Code: <span className="text-[#A6C498]">{selectedExcursion.token}</span>
                 </div>
               </div>
             )}
-
           </div>
         </div>
       )}
 
-      {/* ================= FLOATING GM PORTAL BADGE (BOTTOM-RIGHT) ================= */}
-      <div className="absolute bottom-6 right-6 z-[1100]">
+      {/* ================= DISCREET GM PORTAL TRIGGER ================= */}
+      <div className="absolute bottom-5 right-5 z-[1100]">
         <button
           onClick={() => setIsAdminModalOpen(true)}
-          className="px-3.5 py-2 rounded-full bg-[#1A231C]/80 hover:bg-[#1A231C] text-white/80 hover:text-white text-xs font-mono border border-white/15 backdrop-blur-xl shadow-2xl flex items-center gap-2 transition-all hover:scale-105 active:scale-95"
-          title="Open GM Operations Console (Shortcut: 'E' or ?admin=true)"
+          className="px-3 py-1.5 rounded-lg bg-[#111512]/85 hover:bg-[#111512] text-[#F5F2EB]/70 hover:text-[#F5F2EB] text-[11px] font-sans border border-[#F5F2EB]/12 backdrop-blur-md shadow-lg flex items-center gap-1.5 transition-colors"
+          title="Open Operations Console (Shortcut: 'E' or ?admin=true)"
         >
-          <Settings className="w-3.5 h-3.5 text-[#88A878]" />
+          <Settings className="w-3 h-3 text-[#C8B08A]" />
           <span>GM Portal</span>
         </button>
       </div>
 
-      {/* ================= ADMIN & COMMISSION MODAL ================= */}
+      {/* ================= MODALS ================= */}
       <KKAdminModal
         isOpen={isAdminModalOpen}
         onClose={() => setIsAdminModalOpen(false)}
@@ -479,19 +445,17 @@ function HomeContent() {
         onToggleCalibration={() => setIsCalibrating((prev) => !prev)}
       />
 
-      {/* ================= IN-VILLA DINING MODAL ================= */}
       <InVillaDining
         isOpen={isDiningOpen}
         onClose={() => setIsDiningOpen(false)}
       />
-
     </main>
   );
 }
 
 export default function Page() {
   return (
-    <Suspense fallback={<MapLoader text="Initializing Kahanda Kanda..." />}>
+    <Suspense fallback={<MapLoader text="Initializing Kahanda Kanda" />}>
       <HomeContent />
     </Suspense>
   );
