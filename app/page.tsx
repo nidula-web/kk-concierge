@@ -18,11 +18,13 @@ import {
   Shield,
   Coffee,
   CheckCircle,
+  UtensilsCrossed,
 } from 'lucide-react';
 import type { KKPin } from './data/kkPins';
 import { KK_DEFAULT_PINS } from './data/kkPins';
 import type { KKExcursion } from './components/KKCoastMap';
 import KKAdminModal from './components/KKAdminModal';
+import InVillaDining from './components/InVillaDining';
 
 // Loading fallback component
 function MapLoader({ text }: { text: string }) {
@@ -123,6 +125,7 @@ function HomeContent() {
   // Admin & Calibration State
   const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
   const [isCalibrating, setIsCalibrating] = useState(false);
+  const [isDiningOpen, setIsDiningOpen] = useState(false);
 
   // Initialize search param triggers
   useEffect(() => {
@@ -197,14 +200,14 @@ function HomeContent() {
           </div>
         </div>
 
-        {/* Dual Tab Switcher */}
-        <div className="pointer-events-auto p-1.5 rounded-2xl bg-[#1A231C]/90 backdrop-blur-xl border border-white/15 shadow-2xl flex items-center gap-1.5">
+        {/* Dual Tab Switcher + In-Villa Dining Trigger */}
+        <div className="pointer-events-auto p-1.5 rounded-2xl bg-[#1A231C]/90 backdrop-blur-xl border border-white/15 shadow-2xl flex items-center gap-1 sm:gap-1.5 max-w-full overflow-x-auto">
           <button
             onClick={() => {
               setActiveTab('estate');
               setIsDrawerOpen(true);
             }}
-            className={`px-5 py-2 rounded-xl text-xs font-serif font-bold tracking-wider uppercase transition-all duration-300 flex items-center gap-2 ${
+            className={`px-3.5 sm:px-5 py-2 rounded-xl text-[11px] sm:text-xs font-serif font-bold tracking-wider uppercase transition-all duration-300 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap ${
               activeTab === 'estate'
                 ? 'bg-[#88A878] text-[#1A231C] shadow-lg shadow-[#88A878]/30'
                 : 'text-white/70 hover:text-white hover:bg-white/5'
@@ -218,7 +221,7 @@ function HomeContent() {
               setActiveTab('excursions');
               setIsDrawerOpen(true);
             }}
-            className={`px-5 py-2 rounded-xl text-xs font-serif font-bold tracking-wider uppercase transition-all duration-300 flex items-center gap-2 ${
+            className={`px-3.5 sm:px-5 py-2 rounded-xl text-[11px] sm:text-xs font-serif font-bold tracking-wider uppercase transition-all duration-300 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap ${
               activeTab === 'excursions'
                 ? 'bg-[#88A878] text-[#1A231C] shadow-lg shadow-[#88A878]/30'
                 : 'text-white/70 hover:text-white hover:bg-white/5'
@@ -226,6 +229,13 @@ function HomeContent() {
           >
             <MapPin className="w-3.5 h-3.5" />
             Excursions
+          </button>
+          <button
+            onClick={() => setIsDiningOpen(true)}
+            className="px-3.5 sm:px-5 py-2 rounded-xl text-[11px] sm:text-xs font-serif font-bold tracking-wider uppercase transition-all duration-300 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap bg-[#C5A880]/15 text-[#E5D5B8] border border-[#C5A880]/30 hover:bg-[#C5A880]/25"
+          >
+            <UtensilsCrossed className="w-3.5 h-3.5 text-[#C5A880]" />
+            In-Villa Dining
           </button>
         </div>
       </header>
@@ -467,6 +477,12 @@ function HomeContent() {
         onUpdatePinCoords={handleUpdatePinCoords}
         isCalibrating={isCalibrating}
         onToggleCalibration={() => setIsCalibrating((prev) => !prev)}
+      />
+
+      {/* ================= IN-VILLA DINING MODAL ================= */}
+      <InVillaDining
+        isOpen={isDiningOpen}
+        onClose={() => setIsDiningOpen(false)}
       />
 
     </main>
